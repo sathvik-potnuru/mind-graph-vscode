@@ -1,0 +1,28 @@
+// launch.json: tells VS Code what happens when you press F5 (Run and Debug).
+// This file may contain comments (like these).
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // The name shown in the Run and Debug dropdown.
+      "name": "Run Mind Graph Extension",
+
+      // "extensionHost" = start a SECOND VS Code window (the "Extension Development Host")
+      // with our extension loaded. Your normal window stays untouched.
+      "type": "extensionHost",
+
+      // "launch" = start a new window (the other option, "attach", connects to a running one).
+      "request": "launch",
+
+      // Load the extension found in this folder. ${workspaceFolder} = the folder you opened.
+      "args": ["--extensionDevelopmentPath=${workspaceFolder}"],
+
+      // Where the compiled JavaScript lives. The debugger uses the source maps found here
+      // to show breakpoints on the original TypeScript lines.
+      "outFiles": ["${workspaceFolder}/dist/**/*.js"],
+
+      // Run the task named "build" (see tasks.json) BEFORE starting, so F5 always runs fresh code.
+      "preLaunchTask": "build"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  // tsconfig.json tells the TypeScript compiler how strictly to check our code.
+  // Unlike package.json, this file may contain comments (like these).
+  "compilerOptions": {
+    // Which JavaScript version our code is written for. ES2022 has async/await,
+    // classes, Map/Set, and everything Node 22 and modern VS Code understand.
+    "target": "ES2022",
+
+    // Which built-in names TypeScript knows about. "ES2022" = Map, Promise, ...
+    // "DOM" = browser things (document, window). The core code does not use
+    // them, but the webview (Milestone 2) runs in a browser and needs them.
+    "lib": ["ES2022", "DOM"],
+
+    // How import/export statements are understood. "ESNext" = the newest
+    // standard syntax. (esbuild will turn it into what VS Code loads in M2.)
+    "module": "ESNext",
+
+    // How TypeScript finds the file behind `import ... from "x"`.
+    // "Bundler" matches how esbuild resolves imports, so we can write
+    // `from "./types"` without a file extension.
+    "moduleResolution": "Bundler",
+
+    // Turns on ALL the strict checks at once (no hidden `any`, null checks...).
+    // Strict mode catches many bugs before you run the code. Keep it on.
+    "strict": true,
+
+    // TypeScript only CHECKS our code; it does not write .js files.
+    // (esbuild and vitest do the actual converting to JavaScript.)
+    "noEmit": true,
+
+    // How JSX (HTML-like syntax in React code) is translated. "react-jsx" is
+    // the modern way. It is used by the .tsx files of the canvas in
+    // src/webview/ (esbuild.mjs uses the matching setting `jsx: "automatic"`).
+    "jsx": "react-jsx",
+
+    // Lets us write `import YAML from "yaml"`-style default imports for
+    // packages that were written in the older CommonJS style.
+    "esModuleInterop": true,
+
+    // Skip type-checking the .d.ts files inside node_modules. Faster, and
+    // those files are not ours to fix anyway.
+    "skipLibCheck": true,
+
+    // Treats "File.ts" and "file.ts" as different names, so code that works
+    // on Windows (case-insensitive) does not break on Linux/macOS.
+    "forceConsistentCasingInFileNames": true,
+
+    // Which packages' built-in type definitions to load. "node" gives us the
+    // types of Node.js itself (fs, path, ...), which core/ uses to read and
+    // write files. (@types/node is installed as a dev dependency.)
+    "types": ["node"]
+  },
+
+  // Which folders to check.
+  "include": ["src", "test"]
+}

@@ -1,0 +1,36 @@
+// tasks.json: tasks are commands VS Code can run for you (Terminal > Run Task...).
+// launch.json uses the "build" task below as its preLaunchTask. Comments are allowed here.
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // The label other files refer to ("build" in launch.json's preLaunchTask).
+      "label": "build",
+
+      // "npm" tasks run a script from package.json; "shell" would run any command.
+      "type": "shell",
+      "command": "npm run build",
+
+      // Marks this as the default build task (Ctrl+Shift+B runs it).
+      "group": { "kind": "build", "isDefault": true },
+
+      // Show the output in the terminal panel, but do not steal keyboard focus.
+      "presentation": { "reveal": "silent", "panel": "shared" },
+
+      // Report errors from the compiler (tsc) as clickable entries in the Problems panel.
+      "problemMatcher": "$tsc"
+    },
+    {
+      // Keeps esbuild running and rebuilds when you save a file. Start it by hand
+      // (Terminal > Run Task > watch) when you change code often. Press
+      // "Developer: Reload Window" in the test window to pick up changes.
+      "label": "watch",
+      "type": "shell",
+      "command": "npm run watch",
+      // "isBackground" = this task never ends by itself (it keeps watching).
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    }
+  ]
+}

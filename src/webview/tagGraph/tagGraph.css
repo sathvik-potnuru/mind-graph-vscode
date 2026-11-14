@@ -1,0 +1,174 @@
+/*
+ * tagGraph.css: the look of the tag graph page: the tag boxes, the notes side panel and the hint
+ * line. (Shared things such as page colours, scrollbars, `.mg-button` and `.mg-toast` come from
+ * ../shared/theme.css.)
+ *
+ * Where it sits: the webview side (src/webview/tagGraph/). main.tsx imports it; esbuild merges it
+ * into dist/webview/tagGraph.css. Colours are VS Code theme variables with fallbacks for the
+ * plain-browser preview page.
+ *
+ * CSS ideas used: `display: flex` lays children out in a row (or column); `flex: 1` makes one child
+ * take all the remaining space; `position: absolute` places an element relative to the nearest
+ * ancestor with `position: relative`.
+ */
+
+/* ---------- page layout: canvas on the left, notes panel on the right ---------- */
+
+.mg-tagapp {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  position: relative; /* the toast is positioned against this */
+}
+
+.mg-tagapp-canvas {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mg-tagapp-canvas .react-flow { width: 100%; height: 100%; }
+
+.mg-tagapp-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  z-index: 5;
+  font-size: 0.85em;
+  opacity: 0.65;
+  pointer-events: none; /* clicks pass through to the canvas */
+}
+
+.mg-tagapp-empty {
+  position: absolute;
+  top: 40%;
+  width: 100%;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* ---------- a tag box ---------- */
+
+.mg-tag-node {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background, #252526));
+  color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground, #cccccc));
+  border: 1px solid var(--vscode-panel-border, #454545);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.mg-tag-node:hover { border-color: var(--vscode-focusBorder, #007fd4); }
+.mg-tag-node.selected {
+  border-color: var(--vscode-focusBorder, #007fd4);
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder, #007fd4);
+}
+
+.mg-tag-stripe {
+  flex: 0 0 6px;
+  background: var(--vscode-descriptionForeground, #9e9e9e); /* overridden inline when the tag has a colour */
+}
+
+.mg-tag-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.mg-tag-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mg-tag-count { font-size: 0.85em; opacity: 0.7; }
+
+/* The two dots used to drag a link: always visible here, a little bigger than on note cards. */
+.mg-tag-node .react-flow__handle {
+  width: 11px;
+  height: 11px;
+  opacity: 1;
+}
+
+/* ---------- the notes side panel ---------- */
+
+.mg-side {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--vscode-panel-border, #454545);
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background, #252526));
+}
+
+.mg-side-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.mg-side-title { overflow-wrap: anywhere; }
+
+.mg-side-close {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: inherit;
+}
+.mg-side-close:hover { opacity: 0.7; }
+
+.mg-side-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 4px;
+  cursor: pointer;
+}
+.mg-side-count { padding: 0 12px 6px; font-size: 0.85em; opacity: 0.7; }
+
+.mg-side-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--vscode-panel-border, #454545);
+}
+.mg-side-empty { padding: 12px; opacity: 0.65; }
+
+.mg-side-note {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  width: 100%;
+  padding: 6px 12px;
+  text-align: left;
+  background: none;
+  color: inherit;
+  border: none;
+  border-bottom: 1px solid var(--vscode-panel-border, #454545);
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+.mg-side-note:hover,
+.mg-side-note:focus-visible {
+  background: var(--vscode-list-hoverBackground, rgba(127, 127, 127, 0.15));
+  outline: none;
+}
+.mg-side-note-title { font-weight: 600; overflow-wrap: anywhere; }
+.mg-side-note-tags { font-size: 0.85em; color: var(--vscode-descriptionForeground, #9e9e9e); }
+.mg-side-note-line {
+  font-size: 0.85em;
+  opacity: 0.8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

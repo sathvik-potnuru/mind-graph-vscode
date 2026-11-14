@@ -1,0 +1,339 @@
+/*
+ * theme.css: how the canvas looks.
+ *
+ * Where it sits: the webview side (src/webview/shared/). graph/main.tsx imports it, and esbuild
+ * collects it (together with React Flow's own CSS) into dist/webview/graph.css.
+ *
+ * THE IDEA: VS Code gives every webview a set of CSS variables that hold the colours of the
+ * user's current theme: `--vscode-editor-background`, `--vscode-focusBorder`, and so on.
+ * Instead of picking colours ourselves we use ONLY those variables, so light, dark and
+ * high-contrast themes all work, and switching theme restyles the open canvas instantly.
+ * (The `var(--name, fallback)` form uses the fallback when a variable is missing: that is
+ * what happens in the plain browser preview page, which has no VS Code theme.)
+ *
+ * CSS basics used here: `.name` selects elements with that class; `a b` selects `b` inside `a`;
+ * `.a.b` means an element with BOTH classes; `:hover` applies while the mouse is over it.
+ */
+
+/* ---------- page ---------- */
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--vscode-editor-background, #1e1e1e);
+  color: var(--vscode-editor-foreground, #cccccc);
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+  overflow: hidden;
+}
+
+/* ---------- scrollbars ---------- */
+/* Browsers draw scrollbars in light colours by default, which glare in a dark theme. These rules
+   use the colours VS Code uses for its own scrollbars (Chromium understands ::-webkit-scrollbar). */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-background, rgba(121, 121, 121, 0.4));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground, rgba(100, 100, 100, 0.7));
+}
+::-webkit-scrollbar-thumb:active {
+  background: var(--vscode-scrollbarSlider-activeBackground, rgba(191, 191, 191, 0.4));
+}
+
+/* ---------- React Flow: override its colour variables with theme colours ---------- */
+
+.react-flow {
+  --xy-background-color: var(--vscode-editor-background, #1e1e1e);
+  --xy-background-pattern-dots-color-default: var(--vscode-editorLineNumber-foreground, #5a5a5a);
+  --xy-edge-stroke-default: var(--vscode-editorLineNumber-foreground, #8a8a8a);
+  --xy-edge-stroke-selected-default: var(--vscode-focusBorder, #007fd4);
+  --xy-connectionline-stroke-default: var(--vscode-focusBorder, #007fd4);
+  --xy-selection-background-color-default: color-mix(in srgb, var(--vscode-focusBorder, #007fd4) 15%, transparent);
+  --xy-selection-border-default: 1px dotted var(--vscode-focusBorder, #007fd4);
+  --xy-resize-background-color-default: var(--vscode-focusBorder, #007fd4);
+  background: var(--vscode-editor-background, #1e1e1e);
+}
+
+.react-flow__handle {
+  width: 9px;
+  height: 9px;
+  background: var(--vscode-button-background, #0e639c);
+  border: 1px solid var(--vscode-editor-background, #1e1e1e);
+  opacity: 0; /* hidden until the card is hovered or selected, to keep the canvas clean */
+  transition: opacity 0.1s;
+}
+
+.mg-note:hover .react-flow__handle,
+.mg-note.selected .react-flow__handle,
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto {
+  opacity: 1;
+}
+
+/* ---------- note cards ---------- */
+
+.mg-note {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%; /* fills the card when the user has resized it; otherwise the height is automatic */
+  min-width: 160px;
+  background: var(--vscode-editorWidget-background, var(--vscode-editor-background, #252526));
+  color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground, #cccccc));
+  border: 1px solid var(--vscode-panel-border, #454545);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mg-note.selected {
+  border-color: var(--vscode-focusBorder, #007fd4);
+  box-shadow: 0 0 0 1px var(--vscode-focusBorder, #007fd4);
+}
+
+.mg-note-title {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 1em;
+  font-weight: 600;
+  border-bottom: 1px solid var(--vscode-panel-border, #454545);
+  overflow-wrap: anywhere;
+  user-select: none;
+}
+
+/* The origin line of a code note: "repo · path:40–52 · commit" and a language badge.
+   min-width: 0 on the text lets it shrink below its natural width, so it is cut with "…"
+   instead of pushing the card wider. */
+.mg-note-origin {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: 0.85em;
+  color: var(--vscode-descriptionForeground, #9e9e9e);
+  border-bottom: 1px solid var(--vscode-panel-border, #454545);
+}
+.mg-note-origin-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--vscode-editor-font-family, monospace);
+}
+.mg-note-lang {
+  flex: 0 0 auto;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--vscode-badge-background, #4d4d4d);
+  color: var(--vscode-badge-foreground, #ffffff);
+  font-size: 0.9em;
+}
+
+.mg-note-body {
+  padding: 4px 10px 8px;
+  overflow: auto; /* long notes scroll inside the card */
+  max-height: 320px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-wrap: anywhere;
+}
+
+.mg-note.sized .mg-note-body { max-height: none; }
+.mg-note-body > :first-child { margin-top: 4px; }
+.mg-note-body > :last-child { margin-bottom: 0; }
+.mg-note-body p { margin: 0.4em 0; }
+.mg-note-body a { color: var(--vscode-textLink-foreground, #3794ff); }
+.mg-note-body code {
+  font-family: var(--vscode-editor-font-family, monospace);
+  background: var(--vscode-textCodeBlock-background, rgba(127, 127, 127, 0.2));
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.mg-note-body pre {
+  background: var(--vscode-textCodeBlock-background, rgba(127, 127, 127, 0.2));
+  padding: 8px;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+.mg-note-body pre code { background: none; padding: 0; }
+.mg-note-empty { opacity: 0.5; font-style: italic; }
+
+/* The inline editor (title input + markdown textarea) */
+.mg-note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mg-input,
+.mg-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--vscode-input-background, #3c3c3c);
+  color: var(--vscode-input-foreground, #cccccc);
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border, #454545));
+  border-radius: 3px;
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.mg-textarea {
+  flex: 1 1 auto;
+  min-height: 90px;
+  resize: none;
+  font-family: var(--vscode-editor-font-family, monospace);
+}
+
+.mg-input:focus,
+.mg-textarea:focus {
+  outline: 1px solid var(--vscode-focusBorder, #007fd4);
+  outline-offset: -1px;
+}
+
+.mg-editor-hint { font-size: 0.85em; opacity: 0.65; }
+.mg-editor-warning { opacity: 1; color: var(--vscode-editorWarning-foreground, #cca700); }
+
+/* A card whose note file is gone */
+.mg-note-missing {
+  border-style: dashed;
+  opacity: 0.6;
+  padding: 10px;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* ---------- edges ---------- */
+
+.mg-edge-path { stroke: var(--vscode-editorLineNumber-foreground, #8a8a8a); stroke-width: 1.5; fill: none; }
+.mg-edge.selected .mg-edge-path { stroke: var(--vscode-focusBorder, #007fd4); stroke-width: 2.5; }
+.mg-arrow { fill: var(--vscode-editorLineNumber-foreground, #8a8a8a); }
+.mg-edge.selected .mg-arrow { fill: var(--vscode-focusBorder, #007fd4); }
+
+.mg-edge-label {
+  position: absolute;
+  background: var(--vscode-badge-background, #4d4d4d);
+  color: var(--vscode-badge-foreground, #ffffff);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-size: 0.9em;
+  max-width: 220px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.mg-edge-label.selected { outline: 1px solid var(--vscode-focusBorder, #007fd4); }
+.mg-edge-input { position: absolute; width: 180px; }
+
+/* ---------- toolbar, buttons, toast ---------- */
+
+.mg-toolbar {
+  display: flex;
+  flex-wrap: wrap; /* many buttons: continue on a second row in a narrow tab */
+  max-width: calc(100vw - 40px);
+  gap: 6px;
+  padding: 6px;
+  background: var(--vscode-editorWidget-background, #252526);
+  border: 1px solid var(--vscode-panel-border, #454545);
+  border-radius: 6px;
+}
+
+.mg-button {
+  background: var(--vscode-button-background, #0e639c);
+  color: var(--vscode-button-foreground, #ffffff);
+  border: none;
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+.mg-button:hover { background: var(--vscode-button-hoverBackground, #1177bb); }
+.mg-button.secondary {
+  background: var(--vscode-button-secondaryBackground, #3a3d41);
+  color: var(--vscode-button-secondaryForeground, #ffffff);
+}
+.mg-button.secondary:hover { background: var(--vscode-button-secondaryHoverBackground, #45494e); }
+.mg-button:disabled { opacity: 0.45; cursor: default; } /* e.g. Undo with nothing to undo */
+.mg-button:disabled:hover { background: var(--vscode-button-secondaryBackground, #3a3d41); }
+.mg-button:focus-visible { outline: 1px solid var(--vscode-focusBorder, #007fd4); outline-offset: 2px; }
+
+.mg-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: var(--vscode-inputValidation-errorBackground, #5a1d1d);
+  border: 1px solid var(--vscode-inputValidation-errorBorder, #be1100);
+  color: var(--vscode-editor-foreground, #cccccc);
+  padding: 6px 12px;
+  border-radius: 4px;
+}
+
+/* ---------- right-click menu ---------- */
+
+.mg-menu {
+  position: fixed; /* positioned in window pixels, wherever the mouse was */
+  z-index: 20;
+  min-width: 180px;
+  padding: 4px 0;
+  background: var(--vscode-menu-background, var(--vscode-editorWidget-background, #252526));
+  color: var(--vscode-menu-foreground, var(--vscode-editor-foreground, #cccccc));
+  border: 1px solid var(--vscode-menu-border, var(--vscode-panel-border, #454545));
+  border-radius: 5px;
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+}
+
+.mg-menu-item {
+  display: block;
+  width: 100%;
+  padding: 4px 16px;
+  text-align: left;
+  background: none;
+  color: inherit;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+.mg-menu-item:hover,
+.mg-menu-item:focus-visible {
+  background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground, #094771));
+  color: var(--vscode-menu-selectionForeground, inherit);
+  outline: none;
+}
+.mg-menu-item.danger { color: var(--vscode-errorForeground, #f48771); }
+
+/* ---------- code colours (highlight.js token classes), taken from theme-like variables ---------- */
+
+.hljs { color: var(--vscode-editor-foreground, #cccccc); }
+.hljs-comment, .hljs-quote { color: var(--vscode-editorLineNumber-foreground, #6a9955); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag { color: var(--vscode-symbolIcon-keywordForeground, #c586c0); }
+.hljs-string, .hljs-regexp, .hljs-addition { color: var(--vscode-debugTokenExpression-string, #ce9178); }
+.hljs-number, .hljs-symbol, .hljs-bullet { color: var(--vscode-debugTokenExpression-number, #b5cea8); }
+.hljs-title, .hljs-section, .hljs-name { color: var(--vscode-symbolIcon-functionForeground, #dcdcaa); }
+.hljs-built_in, .hljs-type, .hljs-class .hljs-title { color: var(--vscode-symbolIcon-classForeground, #4ec9b0); }
+.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable, .hljs-property { color: var(--vscode-symbolIcon-variableForeground, #9cdcfe); }
+.hljs-meta, .hljs-deletion { color: var(--vscode-descriptionForeground, #9e9e9e); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: bold; }

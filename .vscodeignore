@@ -1,0 +1,22 @@
+# .vscodeignore: files left OUT of the packaged .vsix (the installable extension file).
+# esbuild already bundles every library into dist/, so the package only needs dist/,
+# media/, package.json, README.md and LICENSE. Same idea as .gitignore, but for packaging.
+# (`npx vsce ls` prints exactly which files will be packed.)
+src/**
+test/**
+temp/**
+docs/**
+node_modules/**
+.vscode/**
+.vscode-test/**
+.claude/**
+**/*.map
+**/*.ts
+**/*.tsx
+tsconfig.json
+vitest.config.ts
+esbuild.mjs
+DESIGN.md
+package-lock.json
+.gitignore
+*.vsix

@@ -1,0 +1,351 @@
+{
+  "name": "mind-graph",
+  "displayName": "Mind Graph",
+  "version": "0.0.1",
+  "private": true,
+  "publisher": "local",
+  "description": "Build graphs of notes, arranged by hand on a 2D canvas, inside VS Code.",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Notebooks",
+    "Visualization",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onWebviewPanel:mindGraph.graph",
+    "onWebviewPanel:mindGraph.tagGraph"
+  ],
+  "contributes": {
+    "configuration": {
+      "title": "Mind Graph",
+      "properties": {
+        "mindGraph.storePath": {
+          "type": "string",
+          "default": "",
+          "description": "Folder where Mind Graph keeps its notes, graphs and tags. Leave empty to use ~/MindGraph. The first time you use the extension it asks where to keep your notes and saves your answer here."
+        }
+      }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "mindGraph",
+          "title": "Mind Graph",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "mindGraph": [
+        {
+          "id": "mindGraph.graphs",
+          "name": "Graphs"
+        },
+        {
+          "id": "mindGraph.tags",
+          "name": "Tags"
+        },
+        {
+          "id": "mindGraph.notes",
+          "name": "Notes"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "mindGraph.newGraph",
+        "title": "New Graph",
+        "category": "Mind Graph",
+        "icon": "$(add)"
+      },
+      {
+        "command": "mindGraph.openGraph",
+        "title": "Open Graph",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.renameGraph",
+        "title": "Rename Graph",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.deleteGraph",
+        "title": "Delete Graph",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.changeStoreFolder",
+        "title": "Change Store Folder",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.refresh",
+        "title": "Refresh",
+        "category": "Mind Graph",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "mindGraph.addSelectionToGraph",
+        "title": "Add Selection to Graph",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.newNote",
+        "title": "New Note",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.newTag",
+        "title": "New Tag",
+        "category": "Mind Graph",
+        "icon": "$(add)"
+      },
+      {
+        "command": "mindGraph.newChildTag",
+        "title": "New Child Tag",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.renameTag",
+        "title": "Rename Tag",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.setTagColor",
+        "title": "Set Tag Colour",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.addTagParent",
+        "title": "Add Parent to Tag",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.removeTagParent",
+        "title": "Remove Parent from Tag",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.deleteTag",
+        "title": "Delete Tag",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.showNotesInTag",
+        "title": "Show Notes in Tag",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.filterCanvasByTag",
+        "title": "Filter Canvas by Tag",
+        "category": "Mind Graph",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "mindGraph.clearCanvasTagFilter",
+        "title": "Clear Canvas Tag Filter",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.editTags",
+        "title": "Edit Tags",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.openTagGraph",
+        "title": "Open Tag Graph",
+        "category": "Mind Graph",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "mindGraph.openNoteFile",
+        "title": "Open Note File",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.findNote",
+        "title": "Find Note",
+        "category": "Mind Graph",
+        "icon": "$(search)"
+      },
+      {
+        "command": "mindGraph.addNoteToGraph",
+        "title": "Add Note to Graph…",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.showGraphsContainingNote",
+        "title": "Show Graphs Containing Note",
+        "category": "Mind Graph"
+      },
+      {
+        "command": "mindGraph.deleteNote",
+        "title": "Delete Note…",
+        "category": "Mind Graph"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "mindGraph.addSelectionToGraph",
+          "when": "editorHasSelection",
+          "group": "mindGraph@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "mindGraph.newGraph",
+          "when": "view == mindGraph.graphs",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mindGraph.refresh",
+          "when": "view == mindGraph.graphs",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mindGraph.newTag",
+          "when": "view == mindGraph.tags",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mindGraph.openTagGraph",
+          "when": "view == mindGraph.tags",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mindGraph.refresh",
+          "when": "view == mindGraph.tags",
+          "group": "navigation@3"
+        },
+        {
+          "command": "mindGraph.findNote",
+          "when": "view == mindGraph.notes",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mindGraph.refresh",
+          "when": "view == mindGraph.notes",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "mindGraph.renameGraph",
+          "when": "view == mindGraph.graphs && viewItem == graph",
+          "group": "1_modify@1"
+        },
+        {
+          "command": "mindGraph.deleteGraph",
+          "when": "view == mindGraph.graphs && viewItem == graph",
+          "group": "1_modify@2"
+        },
+        {
+          "command": "mindGraph.filterCanvasByTag",
+          "when": "view == mindGraph.tags && viewItem == tag",
+          "group": "inline"
+        },
+        {
+          "command": "mindGraph.showNotesInTag",
+          "when": "view == mindGraph.tags && viewItem == tag",
+          "group": "1_view@1"
+        },
+        {
+          "command": "mindGraph.newChildTag",
+          "when": "view == mindGraph.tags && viewItem == tag",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "mindGraph.renameTag",
+          "when": "view == mindGraph.tags && viewItem == tag",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "mindGraph.setTagColor",
+          "when": "view == mindGraph.tags && viewItem == tag",
+          "group": "2_edit@3"
+        },
+        {
+          "command": "mindGraph.addTagParent",
+          "when": "view == mindGraph.tags && viewItem == tag",
+          "group": "3_parents@1"
+        },
+        {
+          "command": "mindGraph.removeTagParent",
+          "when": "view == mindGraph.tags && viewItem == tag",
+          "group": "3_parents@2"
+        },
+        {
+          "command": "mindGraph.deleteTag",
+          "when": "view == mindGraph.tags && viewItem == tag",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "mindGraph.editTags",
+          "when": "view == mindGraph.tags && viewItem == note",
+          "group": "1_edit@1"
+        },
+        {
+          "command": "mindGraph.editTags",
+          "when": "view == mindGraph.notes && viewItem == note",
+          "group": "1_edit@1"
+        },
+        {
+          "command": "mindGraph.addNoteToGraph",
+          "when": "view == mindGraph.notes && viewItem == note",
+          "group": "1_edit@2"
+        },
+        {
+          "command": "mindGraph.showGraphsContainingNote",
+          "when": "view == mindGraph.notes && viewItem == note",
+          "group": "1_edit@3"
+        },
+        {
+          "command": "mindGraph.deleteNote",
+          "when": "view == mindGraph.notes && viewItem == note",
+          "group": "9_delete@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "mindGraph.openNoteFile",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "npm run typecheck && node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --configLoader runner",
+    "test:watch": "vitest --configLoader runner",
+    "vscode:prepublish": "npm run build -- --production",
+    "package": "vsce package --no-dependencies --allow-missing-repository --no-rewrite-relative-links"
+  },
+  "dependencies": {
+    "@xyflow/react": "^12.12.1",
+    "elkjs": "^0.12.1",
+    "highlight.js": "^11.12.0",
+    "markdown-it": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ulid": "^3.0.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/vscode": "~1.95.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}
